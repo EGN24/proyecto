@@ -1,0 +1,905 @@
+<!DOCTYPE html>
+<html lang="es" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>D'Lu Store | AI Experience - Microsoft Foundry</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            overflow-x: hidden;
+        }
+
+        /* Fondo profundo estilo D'Lu Store AI Experience */
+        .dlu-dark-bg {
+            background-color: #0b0e17;
+            background-image:
+                radial-gradient(circle at 55% 28%, rgba(56, 189, 248, 0.08) 0%, transparent 45%),
+                radial-gradient(circle at 25% 85%, rgba(129, 140, 248, 0.09) 0%, transparent 45%),
+                radial-gradient(circle at 85% 75%, rgba(16, 185, 129, 0.05) 0%, transparent 40%);
+        }
+
+        .dlu-light-bg {
+            background-color: #f4f7fb;
+            background-image:
+                radial-gradient(circle at 55% 25%, rgba(56, 189, 248, 0.12) 0%, transparent 50%),
+                radial-gradient(circle at 20% 80%, rgba(129, 140, 248, 0.10) 0%, transparent 50%);
+        }
+
+        /* Degradado icónico del título principal */
+        .hero-gradient-text {
+            background: linear-gradient(90deg, #56ccf2 0%, #7b8cff 52%, #a87ffb 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        /* Botón "+ Nueva conversación" con degradado cian-índigo */
+        .btn-new-chat {
+            background: linear-gradient(90deg, #4eb8e5 0%, #6b7fd7 100%);
+            box-shadow: 0 8px 24px -6px rgba(86, 168, 235, 0.4);
+        }
+        .btn-new-chat:hover {
+            filter: brightness(1.08);
+            transform: translateY(-1px);
+        }
+
+        /* Animación flotante de la mascota Robot */
+        @keyframes floatBot {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-7px); }
+        }
+        .animate-bot-float {
+            animation: floatBot 4s ease-in-out infinite;
+        }
+
+        @keyframes pulseGlow {
+            0%, 100% { opacity: 0.7; transform: scale(1); }
+            50% { opacity: 1; transform: scale(1.06); }
+        }
+        .animate-antenna {
+            animation: pulseGlow 2.4s ease-in-out infinite;
+            transform-origin: center;
+        }
+
+        /* Animación de puntos de escritura */
+        .typing-dot {
+            animation: typingBounce 1.4s infinite ease-in-out both;
+        }
+        .typing-dot:nth-child(1) { animation-delay: -0.32s; }
+        .typing-dot:nth-child(2) { animation-delay: -0.16s; }
+        @keyframes typingBounce {
+            0%, 80%, 100% { transform: scale(0); }
+            40% { transform: scale(1); }
+        }
+
+        /* Scrollbar fino */
+        ::-webkit-scrollbar { width: 5px; height: 5px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.25); border-radius: 9999px; }
+        ::-webkit-scrollbar-thumb:hover { background: rgba(148, 163, 184, 0.45); }
+    </style>
+</head>
+<body id="app-body" class="dlu-dark-bg text-slate-100 h-[100dvh] flex p-0 sm:p-3 lg:p-4 gap-0 sm:gap-3.5 transition-colors duration-300 select-none sm:select-auto">
+
+    <!-- Backdrop para Drawer Móvil -->
+    <div id="mobile-backdrop" onclick="toggleMobileDrawer()" class="hidden fixed inset-0 bg-black/70 backdrop-blur-xs z-40 lg:hidden"></div>
+
+    <!-- ===================================================================== -->
+    <!-- BARRA LATERAL IZQUIERDA (Sidebar estilo D'Lu Store AI Experience)      -->
+    <!-- ===================================================================== -->
+    <aside id="sidebar-drawer"
+        class="fixed inset-y-0 left-0 z-50 w-[270px] sm:w-[265px] lg:static lg:w-[265px] shrink-0
+               bg-[#101422] dark:bg-[#101422] border-r sm:border border-white/[0.07]
+               sm:rounded-2xl flex flex-col justify-between p-4
+               transform -translate-x-full lg:translate-x-0 transition-transform duration-300 ease-out shadow-2xl lg:shadow-none">
+
+        <!-- Parte Superior Sidebar -->
+        <div class="space-y-5 overflow-y-auto pr-0.5">
+            <!-- Logo D. D'Lu Store AI EXPERIENCE -->
+            <div class="flex items-center justify-between pt-1">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-[#52c7f2] to-[#7c74eb] flex items-center justify-center shadow-lg shadow-sky-500/20">
+                        <span class="font-extrabold text-[#0b0e17] text-lg tracking-tighter">D.</span>
+                    </div>
+                    <div>
+                        <h1 class="font-bold text-[15px] text-white leading-tight tracking-tight">D'Lu Store</h1>
+                        <p class="text-[9.5px] font-semibold uppercase tracking-[0.14em] text-slate-400 mt-0.5">AI EXPERIENCE</p>
+                    </div>
+                </div>
+                <button onclick="toggleMobileDrawer()" class="lg:hidden p-2 rounded-lg text-slate-400 hover:text-white hover:bg-white/5">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <!-- Botón + Nueva conversación -->
+            <button onclick="resetCurrentConversation()"
+                class="w-full py-2.5 px-4 rounded-xl btn-new-chat text-white font-semibold text-xs flex items-center justify-center gap-2 transition-all duration-200 cursor-pointer">
+                <i class="fa-solid fa-plus text-[11px]"></i>
+                <span>Nueva conversación</span>
+            </button>
+
+            <!-- SELECTOR DE TUS 2 AGENTES AZURE AI FOUNDRY -->
+            <div class="pt-1">
+                <p class="text-[10px] font-bold uppercase tracking-[0.12em] text-slate-500 px-2 mb-2.5">
+                    AGENTES AZURE AI (2)
+                </p>
+                <div class="space-y-2">
+                    <!-- Agente 1: DluStore-Ventas-AtencionCliente -->
+                    <button id="side-agent-ventas" onclick="selectAgent('DluStore-Ventas-AtencionCliente')"
+                        class="w-full text-left p-2.5 rounded-xl border transition-all duration-200 bg-sky-500/10 border-sky-400/40 group">
+                        <div class="flex items-center gap-2.5">
+                            <div class="w-8 h-8 rounded-lg bg-sky-500/20 text-sky-400 flex items-center justify-center shrink-0">
+                                <i class="fa-solid fa-bag-shopping text-xs"></i>
+                            </div>
+                            <div class="min-w-0 flex-1">
+                                <div class="flex items-center justify-between gap-1">
+                                    <span class="text-[11px] font-bold text-white truncate">Ventas y Atención</span>
+                                    <span id="dot-ventas" class="w-2 h-2 rounded-full bg-sky-400 shrink-0"></span>
+                                </div>
+                                <p class="text-[10px] text-slate-400 truncate mt-0.5">DluStore-Ventas-AtencionCliente</p>
+                            </div>
+                        </div>
+                    </button>
+
+                    <!-- Agente 2: DluStore-Logistica-Inventario -->
+                    <button id="side-agent-logistica" onclick="selectAgent('DluStore-Logistica-Inventario')"
+                        class="w-full text-left p-2.5 rounded-xl border transition-all duration-200 bg-white/[0.02] border-white/[0.06] hover:bg-white/[0.05] hover:border-emerald-400/30 group">
+                        <div class="flex items-center gap-2.5">
+                            <div class="w-8 h-8 rounded-lg bg-emerald-500/15 text-emerald-400 flex items-center justify-center shrink-0">
+                                <i class="fa-solid fa-truck-ramp-box text-xs"></i>
+                            </div>
+                            <div class="min-w-0 flex-1">
+                                <div class="flex items-center justify-between gap-1">
+                                    <span class="text-[11px] font-bold text-slate-200 truncate">Logística e Inventario</span>
+                                    <span id="dot-logistica" class="hidden w-2 h-2 rounded-full bg-emerald-400 shrink-0"></span>
+                                </div>
+                                <p class="text-[10px] text-slate-400 truncate mt-0.5">DluStore-Logistica-Inventario</p>
+                            </div>
+                        </div>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Sección EXPLORAR -->
+            <div class="pt-1">
+                <p class="text-[10px] font-bold uppercase tracking-[0.12em] text-slate-500 px-2 mb-2">
+                    EXPLORAR
+                </p>
+                <nav class="space-y-1 text-xs">
+                    <button onclick="triggerExploreTopic('DluStore-Ventas-AtencionCliente', 'Muéstrame el catálogo tecnológico disponible en D\'Lu Store')"
+                        class="w-full flex items-center gap-3 px-2.5 py-2 rounded-xl text-slate-300 hover:text-white hover:bg-white/[0.05] transition text-left">
+                        <i class="fa-solid fa-microchip text-sky-400/80 w-4 text-center text-[11px]"></i>
+                        <span>Catálogo tecnológico</span>
+                    </button>
+                    <button onclick="triggerExploreTopic('DluStore-Ventas-AtencionCliente', '¿Qué soluciones y kits de videovigilancia tienen disponibles?')"
+                        class="w-full flex items-center gap-3 px-2.5 py-2 rounded-xl text-slate-300 hover:text-white hover:bg-white/[0.05] transition text-left">
+                        <i class="fa-solid fa-video text-sky-400/80 w-4 text-center text-[11px]"></i>
+                        <span>Videovigilancia</span>
+                    </button>
+                    <button onclick="triggerExploreTopic('DluStore-Logistica-Inventario', 'Consultar disponibilidad de stock y tiempos de envío')"
+                        class="w-full flex items-center gap-3 px-2.5 py-2 rounded-xl text-slate-300 hover:text-white hover:bg-white/[0.05] transition text-left">
+                        <i class="fa-solid fa-truck-fast text-emerald-400/80 w-4 text-center text-[11px]"></i>
+                        <span>Compras y envíos</span>
+                    </button>
+                    <button onclick="triggerExploreTopic('DluStore-Ventas-AtencionCliente', 'Necesito soporte y atención al cliente sobre garantías')"
+                        class="w-full flex items-center gap-3 px-2.5 py-2 rounded-xl text-slate-300 hover:text-white hover:bg-white/[0.05] transition text-left">
+                        <i class="fa-regular fa-circle-question text-indigo-400/80 w-4 text-center text-[11px]"></i>
+                        <span>Atención al cliente</span>
+                    </button>
+                </nav>
+            </div>
+        </div>
+
+        <!-- Pie del Sidebar: Microsoft Foundry + Estado de conexión -->
+        <div class="pt-3 border-t border-white/[0.07] space-y-2.5">
+            <button onclick="toggleConfigModal()"
+                class="w-full flex items-center justify-between p-2.5 rounded-xl bg-white/[0.03] hover:bg-white/[0.06] border border-white/[0.06] transition text-left">
+                <div class="flex items-center gap-2.5 min-w-0">
+                    <span id="conn-indicator-dot" class="w-2 h-2 rounded-full bg-amber-400 animate-pulse shrink-0"></span>
+                    <div class="min-w-0">
+                        <p class="text-xs font-semibold text-white leading-none truncate">Microsoft Foundry</p>
+                        <p id="conn-status-label" class="text-[10px] text-slate-400 mt-1 truncate">Conectando...</p>
+                    </div>
+                </div>
+                <i class="fa-solid fa-gear text-slate-500 text-xs"></i>
+            </button>
+
+            <a href="#tienda" onclick="event.preventDefault(); showToast('Conectado al proyecto Azure 1600169-8994', 'info')"
+                class="flex items-center justify-between px-2 py-1 text-[11px] text-slate-400 hover:text-sky-400 transition">
+                <span>Visitar tienda</span>
+                <i class="fa-solid fa-arrow-up-right-from-square text-[10px]"></i>
+            </a>
+        </div>
+    </aside>
+
+    <!-- ===================================================================== -->
+    <!-- PANEL PRINCIPAL (Lienzo Derecho estilo D'Lu Store AI Experience)      -->
+    <!-- ===================================================================== -->
+    <main class="flex-1 bg-[#101422]/90 border border-white/[0.07] sm:rounded-2xl flex flex-col overflow-hidden relative shadow-2xl">
+
+        <!-- Cabecera Superior del Espacio de Consulta -->
+        <header class="px-4 sm:px-7 py-3.5 border-b border-white/[0.06] flex items-center justify-between gap-3 shrink-0 bg-[#101422]/60 backdrop-blur-md z-20">
+            <div class="flex items-center gap-3 min-w-0">
+                <!-- Botón hamburguesa solo en móvil -->
+                <button onclick="toggleMobileDrawer()" class="lg:hidden p-2 rounded-xl bg-white/[0.05] text-slate-200 hover:bg-white/10">
+                    <i class="fa-solid fa-bars"></i>
+                </button>
+                <div class="min-w-0">
+                    <p class="text-[10px] font-bold uppercase tracking-[0.14em] text-slate-400 truncate">
+                        D'LU STORE / ASISTENCIA DIGITAL
+                    </p>
+                    <div class="flex items-center gap-2 mt-0.5">
+                        <h2 class="text-sm sm:text-[15px] font-bold text-white truncate">Tu espacio de consulta</h2>
+                        <span id="header-agent-pill"
+                            class="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-sky-500/15 text-sky-300 border border-sky-400/25">
+                            <span class="w-1.5 h-1.5 rounded-full bg-sky-400"></span>
+                            <span id="header-agent-name">DluStore-Ventas-AtencionCliente</span>
+                        </span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Controles Derechos: Selector rápido de Agente + Botón Tema -->
+            <div class="flex items-center gap-2 shrink-0">
+                <!-- Switch rápido entre tus 2 agentes -->
+                <div class="flex items-center bg-[#0b0e17] p-1 rounded-xl border border-white/[0.08]">
+                    <button id="top-tab-ventas" onclick="selectAgent('DluStore-Ventas-AtencionCliente')"
+                        class="px-2.5 sm:px-3 py-1.5 rounded-lg text-[11px] font-semibold bg-sky-500/20 text-sky-300 border border-sky-400/30 transition cursor-pointer">
+                        <i class="fa-solid fa-bag-shopping mr-1.5"></i>Ventas
+                    </button>
+                    <button id="top-tab-logistica" onclick="selectAgent('DluStore-Logistica-Inventario')"
+                        class="px-2.5 sm:px-3 py-1.5 rounded-lg text-[11px] font-semibold text-slate-400 hover:text-white transition cursor-pointer">
+                        <i class="fa-solid fa-truck-ramp-box mr-1.5"></i>Logística
+                    </button>
+                </div>
+
+                <!-- Botón Sol / Tema -->
+                <button onclick="toggleThemeMode()" title="Alternar modo visual"
+                    class="w-9 h-9 rounded-xl bg-white/[0.04] hover:bg-white/[0.09] border border-white/[0.08] flex items-center justify-center text-slate-300 hover:text-white transition cursor-pointer">
+                    <i id="theme-icon" class="fa-solid fa-sun text-xs"></i>
+                </button>
+            </div>
+        </header>
+
+        <!-- ================================================================= -->
+        <!-- ÁREA CENTRAL: Hero de Bienvenida + Historial de Chat              -->
+        <!-- ================================================================= -->
+        <div id="scroll-container" class="flex-1 overflow-y-auto px-4 sm:px-8 py-6 flex flex-col">
+
+            <!-- PANTALLA DE BIENVENIDA (Hero con Mascota SVG + Tarjetas) -->
+            <div id="welcome-hero" class="my-auto max-w-3xl w-full mx-auto flex flex-col items-center text-center py-2 sm:py-4">
+
+                <!-- Ilustración SVG Dinámica (Cambia según el Agente activo) -->
+                <div class="relative w-36 h-32 sm:w-40 sm:h-36 flex items-center justify-center mb-3 animate-bot-float">
+                    <!-- Resplandor de fondo dinámico -->
+                    <div id="hero-bot-glow" class="absolute inset-2 rounded-full bg-sky-400/20 blur-2xl transition-colors duration-300"></div>
+
+                    <!-- MASCOTA 1: Asistente de Ventas y Atención al Cliente -->
+                    <svg id="hero-svg-ventas" viewBox="0 0 220 180" class="w-full h-full relative z-10 drop-shadow-[0_12px_24px_rgba(56,189,248,0.28)]">
+                        <defs>
+                            <linearGradient id="ventasBodyGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+                                <stop offset="0%" stop-color="#f8fafc"/>
+                                <stop offset="65%" stop-color="#cbd5e1"/>
+                                <stop offset="100%" stop-color="#94a3b8"/>
+                            </linearGradient>
+                            <linearGradient id="ventasVisorGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                                <stop offset="0%" stop-color="#0f172a"/>
+                                <stop offset="100%" stop-color="#1e293b"/>
+                            </linearGradient>
+                            <linearGradient id="ventasCyanGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+                                <stop offset="0%" stop-color="#38bdf8"/>
+                                <stop offset="100%" stop-color="#818cf8"/>
+                            </linearGradient>
+                        </defs>
+
+                        <ellipse cx="110" cy="96" rx="88" ry="26" fill="none" stroke="url(#ventasCyanGrad)" stroke-width="1.2" stroke-opacity="0.35" transform="rotate(-14 110 96)"/>
+                        <ellipse cx="110" cy="96" rx="84" ry="24" fill="none" stroke="#818cf8" stroke-width="1" stroke-opacity="0.28" transform="rotate(16 110 96)"/>
+                        <circle cx="30" cy="112" r="3" fill="#38bdf8" opacity="0.8"/>
+                        <circle cx="190" cy="82" r="2.5" fill="#a87ffb" opacity="0.8"/>
+
+                        <path d="M 56 82 A 54 48 0 0 1 164 82" fill="none" stroke="#38bdf8" stroke-width="4" stroke-linecap="round"/>
+                        <rect x="48" y="70" width="14" height="36" rx="7" fill="#334155" stroke="#38bdf8" stroke-width="1.5"/>
+                        <rect x="158" y="70" width="14" height="36" rx="7" fill="#334155" stroke="#38bdf8" stroke-width="1.5"/>
+                        <path d="M 55 104 Q 62 122 86 122" fill="none" stroke="#38bdf8" stroke-width="2.5" stroke-linecap="round"/>
+                        <circle cx="88" cy="122" r="4" fill="#38bdf8" class="animate-antenna"/>
+
+                        <rect x="64" y="44" width="92" height="80" rx="34" fill="url(#ventasBodyGrad)"/>
+                        <rect x="75" y="60" width="70" height="44" rx="20" fill="url(#ventasVisorGrad)" stroke="#38bdf8" stroke-width="1.4" stroke-opacity="0.5"/>
+
+                        <circle cx="95" cy="80" r="7" fill="#38bdf8"/>
+                        <circle cx="93" cy="78" r="2.2" fill="#ffffff"/>
+                        <circle cx="125" cy="80" r="7" fill="#38bdf8"/>
+                        <circle cx="123" cy="78" r="2.2" fill="#ffffff"/>
+
+                        <path d="M 103 93 Q 110 99 117 93" fill="none" stroke="#38bdf8" stroke-width="2.3" stroke-linecap="round"/>
+
+                        <rect x="90" y="132" width="40" height="16" rx="8" fill="url(#ventasBodyGrad)"/>
+                        <ellipse cx="110" cy="154" rx="24" ry="4" fill="#38bdf8" opacity="0.35"/>
+                    </svg>
+
+                    <!-- MASCOTA 2: Dron/Robot de Logística e Inventario -->
+                    <svg id="hero-svg-logistica" viewBox="0 0 220 180" class="hidden w-full h-full relative z-10 drop-shadow-[0_12px_24px_rgba(16,185,129,0.32)]">
+                        <defs>
+                            <linearGradient id="logBodyGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+                                <stop offset="0%" stop-color="#ecfdf5"/>
+                                <stop offset="60%" stop-color="#cbd5e1"/>
+                                <stop offset="100%" stop-color="#64748b"/>
+                            </linearGradient>
+                            <linearGradient id="logVisorGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                                <stop offset="0%" stop-color="#064e3b"/>
+                                <stop offset="100%" stop-color="#0f172a"/>
+                            </linearGradient>
+                        </defs>
+
+                        <ellipse cx="52" cy="40" rx="28" ry="5" fill="#10b981" opacity="0.35"/>
+                        <rect x="49" y="40" width="6" height="16" rx="2" fill="#64748b"/>
+                        <ellipse cx="168" cy="40" rx="28" ry="5" fill="#10b981" opacity="0.35"/>
+                        <rect x="165" y="40" width="6" height="16" rx="2" fill="#64748b"/>
+                        <path d="M 52 54 L 74 64 M 168 54 L 146 64" stroke="#10b981" stroke-width="3" stroke-linecap="round"/>
+
+                        <rect x="107" y="24" width="6" height="18" rx="3" fill="#64748b"/>
+                        <polygon points="110,14 118,26 102,26" fill="#10b981" class="animate-antenna"/>
+
+                        <rect x="64" y="44" width="92" height="74" rx="18" fill="url(#logBodyGrad)" stroke="#10b981" stroke-width="1.5" stroke-opacity="0.4"/>
+                        <rect x="75" y="57" width="70" height="40" rx="12" fill="url(#logVisorGrad)" stroke="#10b981" stroke-width="1.5"/>
+
+                        <rect x="86" y="70" width="16" height="10" rx="3" fill="#10b981"/>
+                        <rect x="118" y="70" width="16" height="10" rx="3" fill="#10b981"/>
+                        <line x1="82" y1="88" x2="138" y2="88" stroke="#2dd4bf" stroke-width="2" stroke-dasharray="4 3"/>
+
+                        <rect x="88" y="124" width="44" height="28" rx="6" fill="#059669" stroke="#6ee7b7" stroke-width="1.5"/>
+                        <line x1="110" y1="124" x2="110" y2="152" stroke="#a7f3d0" stroke-width="2"/>
+                        <line x1="88" y1="138" x2="132" y2="138" stroke="#a7f3d0" stroke-width="2"/>
+
+                        <ellipse cx="110" cy="160" rx="28" ry="4" fill="#10b981" opacity="0.35"/>
+                    </svg>
+                </div>
+
+                <!-- Etiqueta superior con punto cian -->
+                <div class="inline-flex items-center gap-2 text-[10px] sm:text-[11px] font-bold uppercase tracking-[0.18em] text-slate-300 mb-2">
+                    <span class="w-1.5 h-1.5 rounded-full bg-sky-400 shadow-[0_0_8px_#38bdf8]"></span>
+                    <span>INTELIGENCIA QUE TE ACOMPAÑA</span>
+                </div>
+
+                <!-- Título Principal Hero -->
+                <h2 class="text-3xl sm:text-5xl font-extrabold tracking-tight text-white leading-[1.12]">
+                    Hola, ¿qué tecnología<br>
+                    <span class="hero-gradient-text">buscamos hoy?</span>
+                </h2>
+
+                <!-- Subtítulo -->
+                <p class="text-xs sm:text-sm text-slate-400 max-w-md mt-3.5 leading-relaxed">
+                    Descubre productos, consulta stock en almacén y resuelve tus dudas con los dos agentes inteligentes de D'Lu Store.
+                </p>
+
+                <!-- 3 Tarjetas de Acción Rápida -->
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-3.5 w-full mt-7 text-left">
+                    <button onclick="triggerExploreTopic('DluStore-Ventas-AtencionCliente', 'Quiero proteger mi espacio, ¿qué cámaras y kits de seguridad me recomiendan?')"
+                        class="group p-4 rounded-2xl bg-white/[0.03] hover:bg-white/[0.06] border border-white/[0.08] hover:border-sky-400/40 transition-all duration-200 flex flex-col justify-between min-h-[112px] cursor-pointer">
+                        <div class="flex items-center justify-between">
+                            <div class="w-8 h-8 rounded-lg bg-sky-500/15 border border-sky-400/25 text-sky-400 flex items-center justify-center">
+                                <i class="fa-solid fa-shield-halved text-xs"></i>
+                            </div>
+                            <i class="fa-solid fa-arrow-up-right-from-square text-[10px] text-slate-500 group-hover:text-sky-400 transition"></i>
+                        </div>
+                        <div class="mt-4">
+                            <h3 class="text-xs sm:text-[13px] font-bold text-white group-hover:text-sky-300 transition">Protege tu espacio</h3>
+                            <p class="text-[11px] text-slate-400 mt-0.5">Cámaras y seguridad · Agente Ventas</p>
+                        </div>
+                    </button>
+
+                    <button onclick="triggerExploreTopic('DluStore-Ventas-AtencionCliente', 'Busco mejorar mi equipo tecnológico, muéstrame opciones y accesorios')"
+                        class="group p-4 rounded-2xl bg-white/[0.03] hover:bg-white/[0.06] border border-white/[0.08] hover:border-indigo-400/40 transition-all duration-200 flex flex-col justify-between min-h-[112px] cursor-pointer">
+                        <div class="flex items-center justify-between">
+                            <div class="w-8 h-8 rounded-lg bg-indigo-500/15 border border-indigo-400/25 text-indigo-400 flex items-center justify-center">
+                                <i class="fa-solid fa-laptop-code text-xs"></i>
+                            </div>
+                            <i class="fa-solid fa-arrow-up-right-from-square text-[10px] text-slate-500 group-hover:text-indigo-400 transition"></i>
+                        </div>
+                        <div class="mt-4">
+                            <h3 class="text-xs sm:text-[13px] font-bold text-white group-hover:text-indigo-300 transition">Mejora tu equipo</h3>
+                            <p class="text-[11px] text-slate-400 mt-0.5">Tecnología y accesorios · Agente Ventas</p>
+                        </div>
+                    </button>
+
+                    <button onclick="triggerExploreTopic('DluStore-Logistica-Inventario', 'Quiero verificar disponibilidad de stock y opciones de envío')"
+                        class="group p-4 rounded-2xl bg-white/[0.03] hover:bg-white/[0.06] border border-white/[0.08] hover:border-emerald-400/40 transition-all duration-200 flex flex-col justify-between min-h-[112px] cursor-pointer">
+                        <div class="flex items-center justify-between">
+                            <div class="w-8 h-8 rounded-lg bg-emerald-500/15 border border-emerald-400/25 text-emerald-400 flex items-center justify-center">
+                                <i class="fa-solid fa-truck-ramp-box text-xs"></i>
+                            </div>
+                            <i class="fa-solid fa-arrow-up-right-from-square text-[10px] text-slate-500 group-hover:text-emerald-400 transition"></i>
+                        </div>
+                        <div class="mt-4">
+                            <h3 class="text-xs sm:text-[13px] font-bold text-white group-hover:text-emerald-300 transition">Stock y envíos</h3>
+                            <p class="text-[11px] text-slate-400 mt-0.5">Inventario real · Agente Logística</p>
+                        </div>
+                    </button>
+                </div>
+            </div>
+
+            <!-- CONTENEDOR DE MENSAJES DEL CHAT -->
+            <div id="chat-messages" class="hidden max-w-3xl w-full mx-auto space-y-4 pb-2"></div>
+        </div>
+
+        <!-- ================================================================= -->
+        <!-- BARRA INFERIOR DE ENTRADA (Contador 0/3000)                       -->
+        <!-- ================================================================= -->
+        <div class="px-4 sm:px-8 pb-3.5 pt-2 shrink-0">
+            <form id="chat-form" onsubmit="handleSendMessage(event)" class="max-w-3xl mx-auto">
+                <div class="relative flex items-center bg-[#161b2c] border border-white/[0.1] focus-within:border-sky-400/50 focus-within:shadow-[0_0_25px_rgba(56,189,248,0.12)] rounded-2xl px-4 py-2.5 transition-all">
+                    <textarea id="message-input" rows="1" maxlength="3000"
+                        placeholder="Pregúntame lo que quieras sobre D'Lu Store..."
+                        oninput="updateCharCount()"
+                        onkeydown="handleKeyDown(event)"
+                        class="flex-1 bg-transparent text-xs sm:text-sm text-white placeholder-slate-400 resize-none outline-none max-h-28 py-1.5 pr-3"></textarea>
+
+                    <div class="flex items-center gap-2.5 shrink-0">
+                        <span id="char-counter" class="text-[11px] font-mono text-slate-500 hidden sm:inline">0/3000</span>
+
+                        <button type="submit" id="send-button"
+                            class="w-9 h-9 rounded-xl bg-gradient-to-br from-[#56ccf2] to-[#7b8cff] hover:brightness-110 active:scale-95 text-[#0b0e17] flex items-center justify-center shadow-lg shadow-sky-500/25 transition cursor-pointer disabled:opacity-40">
+                            <i class="fa-solid fa-paper-plane text-xs"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="flex items-center justify-center gap-2 text-[10px] text-slate-500 mt-2">
+                    <span>IA generativa · Conectado a <strong id="footer-agent-label" class="text-slate-400 font-medium">DluStore-Ventas-AtencionCliente</strong></span>
+                </div>
+            </form>
+        </div>
+    </main>
+
+    <!-- ===================================================================== -->
+    <!-- MODAL DE CONFIGURACIÓN AZURE AI FOUNDRY / FASTAPI                     -->
+    <!-- ===================================================================== -->
+    <div id="config-modal" class="hidden fixed inset-0 bg-black/75 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+        <div class="bg-[#121726] border border-white/10 rounded-2xl max-w-md w-full p-6 shadow-2xl space-y-4">
+            <div class="flex items-center justify-between">
+                <h3 class="font-bold text-base text-white flex items-center gap-2">
+                    <i class="fa-brands fa-microsoft text-sky-400"></i>
+                    <span>Microsoft Foundry · Configuración</span>
+                </h3>
+                <button onclick="toggleConfigModal()" class="text-slate-400 hover:text-white p-1">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <div class="bg-[#0b0e17] border border-white/[0.07] rounded-xl p-3 space-y-1.5 text-[11px]">
+                <p class="text-slate-400">Endpoint del Proyecto:</p>
+                <p class="font-mono text-sky-300 break-all">https://1600169-8994-resource.services.ai.azure.com/api/projects/1600169-8994</p>
+                <p class="text-slate-400 pt-1">Sesión ID Agente Activo:</p>
+                <p id="modal-conv-id" class="font-mono text-emerald-400">Nueva sesión</p>
+            </div>
+
+            <div>
+                <label class="block text-xs font-medium text-slate-300 mb-1.5">URL del Backend Python (main.py)</label>
+                <input type="text" id="backend-url-input" value="http://localhost:8000"
+                    class="w-full bg-[#0b0e17] border border-white/15 rounded-xl px-3.5 py-2.5 text-xs text-white focus:border-sky-400 outline-none">
+            </div>
+
+            <div class="flex justify-end gap-2 pt-1">
+                <button onclick="toggleConfigModal()" class="px-4 py-2 rounded-xl bg-white/5 hover:bg-white/10 text-xs text-slate-300">Cerrar</button>
+                <button onclick="saveBackendConfig()" class="px-4 py-2 rounded-xl btn-new-chat text-xs font-semibold text-white">Reconectar</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast de Notificación -->
+    <div id="toast-box" class="fixed bottom-5 right-5 z-50 transform translate-y-20 opacity-0 transition-all duration-300 pointer-events-none">
+        <div class="bg-[#161b2c] border border-white/15 text-white px-4 py-2.5 rounded-xl shadow-2xl flex items-center gap-2.5 text-xs">
+            <i id="toast-icon" class="fa-solid fa-circle-info text-sky-400"></i>
+            <span id="toast-message">Notificación</span>
+        </div>
+    </div>
+
+    <script>
+        const AGENTS = {
+            "DluStore-Ventas-AtencionCliente": {
+                id: "DluStore-Ventas-AtencionCliente",
+                shortName: "Ventas y Atención",
+                accent: "sky",
+                icon: "fa-solid fa-bag-shopping"
+            },
+            "DluStore-Logistica-Inventario": {
+                id: "DluStore-Logistica-Inventario",
+                shortName: "Logística e Inventario",
+                accent: "emerald",
+                icon: "fa-solid fa-truck-ramp-box"
+            }
+        };
+
+        let currentAgent = "DluStore-Ventas-AtencionCliente";
+        let backendUrl = window.location.origin.startsWith("http") && !window.location.origin.includes("localhost")
+            ? window.location.origin
+            : "http://localhost:8000";
+        let isBackendOnline = false;
+        let isSending = false;
+        let isDarkTheme = true;
+
+        const sessionId = "dlu-" + Math.random().toString(36).substring(2, 10);
+
+        const chatHistories = {
+            "DluStore-Ventas-AtencionCliente": [],
+            "DluStore-Logistica-Inventario": []
+        };
+
+        const conversationIds = {
+            "DluStore-Ventas-AtencionCliente": null,
+            "DluStore-Logistica-Inventario": null
+        };
+
+        window.addEventListener("DOMContentLoaded", () => {
+            document.getElementById("backend-url-input").value = backendUrl;
+            selectAgent(currentAgent);
+            checkBackendConnection();
+        });
+
+        function getCurrentTime() {
+            return new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+        }
+
+        function updateCharCount() {
+            const input = document.getElementById("message-input");
+            document.getElementById("char-counter").textContent = `${input.value.length}/3000`;
+        }
+
+        function showToast(message, type = "info") {
+            const toast = document.getElementById("toast-box");
+            document.getElementById("toast-message").textContent = message;
+            const icon = document.getElementById("toast-icon");
+            icon.className = type === "success"
+                ? "fa-solid fa-circle-check text-emerald-400"
+                : type === "warning"
+                ? "fa-solid fa-triangle-exclamation text-amber-400"
+                : "fa-solid fa-circle-info text-sky-400";
+
+            toast.classList.remove("translate-y-20", "opacity-0");
+            setTimeout(() => toast.classList.add("translate-y-20", "opacity-0"), 3000);
+        }
+
+        async function checkBackendConnection() {
+            const dot = document.getElementById("conn-indicator-dot");
+            const label = document.getElementById("conn-status-label");
+
+            try {
+                const controller = new AbortController();
+                const timeout = setTimeout(() => controller.abort(), 2500);
+                const res = await fetch(`${backendUrl}/api/agents`, { signal: controller.signal });
+                clearTimeout(timeout);
+
+                if (res.ok) {
+                    const data = await res.json();
+                    isBackendOnline = true;
+                    dot.className = "w-2 h-2 rounded-full bg-emerald-400 shrink-0";
+                    label.textContent = data.azure_connected ? "Asistente generativo · En vivo" : "FastAPI conectado";
+                    return;
+                }
+            } catch (e) {}
+
+            isBackendOnline = false;
+            dot.className = "w-2 h-2 rounded-full bg-amber-400 shrink-0";
+            label.textContent = "Asistente generativo · Demo";
+        }
+
+        function selectAgent(agentName) {
+            currentAgent = agentName;
+            const isVentas = agentName === "DluStore-Ventas-AtencionCliente";
+
+            const svgVentas = document.getElementById("hero-svg-ventas");
+            const svgLogistica = document.getElementById("hero-svg-logistica");
+            const heroGlow = document.getElementById("hero-bot-glow");
+            if (svgVentas && svgLogistica && heroGlow) {
+                if (isVentas) {
+                    svgVentas.classList.remove("hidden");
+                    svgLogistica.classList.add("hidden");
+                    heroGlow.className = "absolute inset-2 rounded-full bg-sky-400/20 blur-2xl transition-colors duration-300";
+                } else {
+                    svgVentas.classList.add("hidden");
+                    svgLogistica.classList.remove("hidden");
+                    heroGlow.className = "absolute inset-2 rounded-full bg-emerald-400/25 blur-2xl transition-colors duration-300";
+                }
+            }
+
+            const sideVentas = document.getElementById("side-agent-ventas");
+            const sideLogistica = document.getElementById("side-agent-logistica");
+            const dotVentas = document.getElementById("dot-ventas");
+            const dotLogistica = document.getElementById("dot-logistica");
+
+            const topVentas = document.getElementById("top-tab-ventas");
+            const topLogistica = document.getElementById("top-tab-logistica");
+
+            if (isVentas) {
+                sideVentas.className = "w-full text-left p-2.5 rounded-xl border transition-all duration-200 bg-sky-500/12 border-sky-400/45 group cursor-pointer";
+                sideLogistica.className = "w-full text-left p-2.5 rounded-xl border transition-all duration-200 bg-white/[0.02] border-white/[0.06] hover:bg-white/[0.05] group cursor-pointer";
+                dotVentas.classList.remove("hidden");
+                dotLogistica.classList.add("hidden");
+
+                topVentas.className = "px-2.5 sm:px-3 py-1.5 rounded-lg text-[11px] font-semibold bg-sky-500/20 text-sky-300 border border-sky-400/30 transition cursor-pointer";
+                topLogistica.className = "px-2.5 sm:px-3 py-1.5 rounded-lg text-[11px] font-semibold text-slate-400 hover:text-white transition cursor-pointer";
+            } else {
+                sideLogistica.className = "w-full text-left p-2.5 rounded-xl border transition-all duration-200 bg-emerald-500/12 border-emerald-400/45 group cursor-pointer";
+                sideVentas.className = "w-full text-left p-2.5 rounded-xl border transition-all duration-200 bg-white/[0.02] border-white/[0.06] hover:bg-white/[0.05] group cursor-pointer";
+                dotLogistica.classList.remove("hidden");
+                dotVentas.classList.add("hidden");
+
+                topLogistica.className = "px-2.5 sm:px-3 py-1.5 rounded-lg text-[11px] font-semibold bg-emerald-500/20 text-emerald-300 border border-emerald-400/30 transition cursor-pointer";
+                topVentas.className = "px-2.5 sm:px-3 py-1.5 rounded-lg text-[11px] font-semibold text-slate-400 hover:text-white transition cursor-pointer";
+            }
+
+            const pill = document.getElementById("header-agent-pill");
+            document.getElementById("header-agent-name").textContent = agentName;
+            document.getElementById("footer-agent-label").textContent = agentName;
+            document.getElementById("modal-conv-id").textContent = conversationIds[agentName] || "Nueva sesión";
+
+            pill.className = isVentas
+                ? "hidden sm:inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-sky-500/15 text-sky-300 border border-sky-400/25"
+                : "hidden sm:inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-emerald-500/15 text-emerald-300 border border-emerald-400/25";
+
+            if (window.innerWidth < 1024) {
+                document.getElementById("sidebar-drawer").classList.add("-translate-x-full");
+                document.getElementById("mobile-backdrop").classList.add("hidden");
+            }
+
+            renderView();
+        }
+
+        function triggerExploreTopic(agentName, promptText) {
+            selectAgent(agentName);
+            const input = document.getElementById("message-input");
+            input.value = promptText;
+            updateCharCount();
+            handleSendMessage(new Event("submit"));
+        }
+
+        function formatText(text) {
+            const escaped = text
+                .replace(/&/g, "&amp;")
+                .replace(/</g, "&lt;")
+                .replace(/>/g, "&gt;");
+            return escaped
+                .replace(/\*\*(.*?)\*\*/g, '<strong class="font-semibold text-white">$1</strong>')
+                .replace(/\n/g, "<br>");
+        }
+
+        function renderView() {
+            const hero = document.getElementById("welcome-hero");
+            const chatBox = document.getElementById("chat-messages");
+            const scrollContainer = document.getElementById("scroll-container");
+            const history = chatHistories[currentAgent];
+            const isVentas = currentAgent === "DluStore-Ventas-AtencionCliente";
+
+            if (history.length === 0) {
+                hero.classList.remove("hidden");
+                chatBox.classList.add("hidden");
+                return;
+            }
+
+            hero.classList.add("hidden");
+            chatBox.classList.remove("hidden");
+
+            chatBox.innerHTML = history.map(msg => {
+                if (msg.role === "user") {
+                    const userBubble = isVentas
+                        ? "bg-gradient-to-br from-sky-500 to-indigo-600 text-white"
+                        : "bg-gradient-to-br from-emerald-500 to-teal-600 text-white";
+                    return `
+                        <div class="flex justify-end">
+                            <div class="max-w-[85%] sm:max-w-[75%] ${userBubble} rounded-2xl rounded-tr-sm px-4 py-3 shadow-lg">
+                                <p class="text-xs sm:text-sm leading-relaxed">${formatText(msg.text)}</p>
+                                <div class="text-[10px] opacity-75 text-right mt-1">${msg.time}</div>
+                            </div>
+                        </div>
+                    `;
+                } else {
+                    const iconColor = isVentas
+                        ? "bg-sky-500/15 text-sky-400 border-sky-400/30"
+                        : "bg-emerald-500/15 text-emerald-400 border-emerald-400/30";
+                    const iconClass = AGENTS[currentAgent].icon;
+                    const badge = msg.mode === "azure_live"
+                        ? `<span class="text-[10px] px-2 py-0.5 rounded-full bg-sky-500/15 text-sky-300 border border-sky-400/25">Azure Foundry</span>`
+                        : `<span class="text-[10px] px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-300 border border-amber-400/25">Demo</span>`;
+
+                    return `
+                        <div class="flex items-start gap-3">
+                            <div class="w-8 h-8 rounded-xl border ${iconColor} flex items-center justify-center shrink-0 mt-0.5">
+                                <i class="${iconClass} text-xs"></i>
+                            </div>
+                            <div class="max-w-[86%] sm:max-w-[78%] bg-[#161b2c] border border-white/[0.08] text-slate-200 rounded-2xl rounded-tl-sm px-4 py-3 shadow-md">
+                                <div class="flex items-center justify-between gap-3 mb-1">
+                                    <span class="text-[11px] font-bold text-slate-300">${currentAgent}</span>
+                                    ${badge}
+                                </div>
+                                <div class="text-xs sm:text-sm leading-relaxed text-slate-200">${formatText(msg.text)}</div>
+                                <div class="text-[10px] text-slate-500 mt-1.5">${msg.time}</div>
+                            </div>
+                        </div>
+                    `;
+                }
+            }).join("");
+
+            scrollContainer.scrollTop = scrollContainer.scrollHeight;
+        }
+
+        function showTypingIndicator() {
+            const chatBox = document.getElementById("chat-messages");
+            const scrollContainer = document.getElementById("scroll-container");
+            const isVentas = currentAgent === "DluStore-Ventas-AtencionCliente";
+            const iconColor = isVentas
+                ? "bg-sky-500/15 text-sky-400 border-sky-400/30"
+                : "bg-emerald-500/15 text-emerald-400 border-emerald-400/30";
+
+            const el = document.createElement("div");
+            el.id = "typing-indicator";
+            el.className = "flex items-start gap-3";
+            el.innerHTML = `
+                <div class="w-8 h-8 rounded-xl border ${iconColor} flex items-center justify-center shrink-0">
+                    <i class="${AGENTS[currentAgent].icon} text-xs"></i>
+                </div>
+                <div class="bg-[#161b2c] border border-white/[0.08] rounded-2xl rounded-tl-sm px-4 py-3.5 flex items-center gap-1.5">
+                    <span class="w-1.5 h-1.5 rounded-full bg-sky-400 typing-dot"></span>
+                    <span class="w-1.5 h-1.5 rounded-full bg-sky-400 typing-dot"></span>
+                    <span class="w-1.5 h-1.5 rounded-full bg-sky-400 typing-dot"></span>
+                </div>
+            `;
+            chatBox.appendChild(el);
+            scrollContainer.scrollTop = scrollContainer.scrollHeight;
+        }
+
+        function handleKeyDown(e) {
+            if (e.key === "Enter" && !e.shiftKey) {
+                e.preventDefault();
+                handleSendMessage(e);
+            }
+        }
+
+        async function handleSendMessage(e) {
+            e.preventDefault();
+            if (isSending) return;
+
+            const input = document.getElementById("message-input");
+            const message = input.value.trim();
+            if (!message) return;
+
+            const targetAgent = currentAgent;
+            input.value = "";
+            updateCharCount();
+            isSending = true;
+            document.getElementById("send-button").disabled = true;
+
+            chatHistories[targetAgent].push({
+                role: "user",
+                text: message,
+                time: getCurrentTime()
+            });
+
+            renderView();
+            showTypingIndicator();
+
+            try {
+                if (isBackendOnline) {
+                    const res = await fetch(`${backendUrl}/api/chat`, {
+                        method: "POST",
+                        headers: { "Content-Type": "application/json" },
+                        body: JSON.stringify({
+                            agent_name: targetAgent,
+                            message: message,
+                            session_id: sessionId,
+                            reset_conversation: false
+                        })
+                    });
+
+                    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+                    const data = await res.json();
+
+                    if (data.conversation_id) {
+                        conversationIds[targetAgent] = data.conversation_id;
+                        if (currentAgent === targetAgent) {
+                            document.getElementById("modal-conv-id").textContent = data.conversation_id;
+                        }
+                    }
+
+                    chatHistories[targetAgent].push({
+                        role: "assistant",
+                        text: data.response_text,
+                        time: getCurrentTime(),
+                        mode: data.mode || "azure_live"
+                    });
+                } else {
+                    await new Promise(r => setTimeout(r, 800));
+                    chatHistories[targetAgent].push({
+                        role: "assistant",
+                        text: generateDemoReply(targetAgent, message),
+                        time: getCurrentTime(),
+                        mode: "demo"
+                    });
+                }
+            } catch (err) {
+                chatHistories[targetAgent].push({
+                    role: "assistant",
+                    text: `Error al conectar con **main.py** (${err.message}). Verifica que el servidor Python esté ejecutándose en \`${backendUrl}\`.`,
+                    time: getCurrentTime(),
+                    mode: "demo"
+                });
+            } finally {
+                isSending = false;
+                document.getElementById("send-button").disabled = false;
+                renderView();
+                input.focus();
+            }
+        }
+
+        function generateDemoReply(agentName, msg) {
+            if (agentName === "DluStore-Ventas-AtencionCliente") {
+                return `Respuesta de **DluStore-Ventas-AtencionCliente**: He recibido tu consulta sobre *"${msg}"*.\n\nEn **D'Lu Store** contamos con cámaras IP Full HD/4K, kits NVR y equipos tecnológicos con garantía oficial. *(Inicia \`python main.py\` para conectar en vivo con Azure AI Foundry).*`;
+            }
+            return `Respuesta de **DluStore-Logistica-Inventario**: He verificado tu solicitud sobre *"${msg}"*.\n\nContamos con stock disponible en almacén central y despachos en 24h para Lima Metropolitana y 48-72h a provincias. *(Inicia \`python main.py\` para consultar inventario real en Azure AI Foundry).*`;
+        }
+
+        async function resetCurrentConversation() {
+            if (isBackendOnline) {
+                try {
+                    await fetch(`${backendUrl}/api/reset?agent_name=${encodeURIComponent(currentAgent)}&session_id=${encodeURIComponent(sessionId)}`, {
+                        method: "POST"
+                    });
+                } catch (e) {}
+            }
+            conversationIds[currentAgent] = null;
+            chatHistories[currentAgent] = [];
+            document.getElementById("modal-conv-id").textContent = "Nueva sesión";
+            renderView();
+            showToast(`Espacio limpio para ${AGENTS[currentAgent].shortName}`, "info");
+        }
+
+        function toggleMobileDrawer() {
+            document.getElementById("sidebar-drawer").classList.toggle("-translate-x-full");
+            document.getElementById("mobile-backdrop").classList.toggle("hidden");
+        }
+
+        function toggleThemeMode() {
+            isDarkTheme = !isDarkTheme;
+            const body = document.getElementById("app-body");
+            const icon = document.getElementById("theme-icon");
+            if (isDarkTheme) {
+                body.classList.remove("dlu-light-bg");
+                body.classList.add("dlu-dark-bg");
+                icon.className = "fa-solid fa-sun text-xs";
+            } else {
+                body.classList.remove("dlu-dark-bg");
+                body.classList.add("dlu-light-bg");
+                icon.className = "fa-solid fa-moon text-xs text-sky-400";
+            }
+        }
+
+        function toggleConfigModal() {
+            document.getElementById("config-modal").classList.toggle("hidden");
+        }
+
+        async function saveBackendConfig() {
+            const val = document.getElementById("backend-url-input").value.trim().replace(/\/$/, "");
+            if (val) {
+                backendUrl = val;
+                toggleConfigModal();
+                await checkBackendConnection();
+                showToast(isBackendOnline ? "Conectado a main.py y Azure AI" : "Servidor no detectado (Modo Demo)", isBackendOnline ? "success" : "warning");
+            }
+        }
+    </script>
+</body>
+</html>

@@ -4,8 +4,9 @@
 # Requisitos de instalación:
 #   pip install fastapi uvicorn "azure-ai-projects>=2.1.0" azure-identity pydantic
 #
-# Ejecución:
-#   python main.py   (abrirá el navegador para iniciar sesión en Azure)
+# Ejecución en Vercel / Producción:
+#   Usa DefaultAzureCredential con las variables de entorno:
+#   AZURE_TENANT_ID, AZURE_CLIENT_ID, AZURE_CLIENT_SECRET
 # ==============================================================================
 
 import os
@@ -13,7 +14,7 @@ import logging
 from typing import Dict, Optional
 from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import HTMLResponse, FileResponse
+from fastapi.responses import HTMLResponse
 from pydantic import BaseModel, Field
 
 # Configuración de logs
@@ -22,7 +23,7 @@ logger = logging.getLogger("DluStore-Backend")
 
 # Intentar importar los SDKs oficiales de Azure AI
 try:
-    from azure.identity import InteractiveBrowserCredential
+    from azure.identity import DefaultAzureCredential
     from azure.ai.projects import AIProjectClient
     AZURE_SDK_AVAILABLE = True
 except ImportError:
@@ -57,7 +58,7 @@ app = FastAPI(
     version="1.0.0"
 )
 
-# Configurar CORS para permitir peticiones desde cualquier origen en desarrollo
+# Configurar CORS para permitir peticiones desde cualquier origen
 app.add_middleware(
     CORSMiddleware,
     allow_origins=["*"],
@@ -76,8 +77,8 @@ project_client = None
 
 if AZURE_SDK_AVAILABLE:
     try:
-        # Abre una pestaña en tu navegador para autenticarte sin usar Azure CLI
-        credential = InteractiveBrowserCredential()
+        # En Vercel toma automáticamente AZURE_TENANT_ID, AZURE_CLIENT_ID y AZURE_CLIENT_SECRET
+        credential = DefaultAzureCredential()
         project_client = AIProjectClient(
             endpoint=AZURE_ENDPOINT,
             credential=credential,
@@ -110,13 +111,19 @@ class ChatResponse(BaseModel):
 # ==============================================================================
 @app.get("/", response_class=HTMLResponse)
 async def serve_frontend():
-    """Sirve el archivo index.html si se encuentra en el mismo directorio."""
-    html_path = os.path.join(os.path.dirname(__file__), "index.html")
-    if os.path.exists(html_path):
-        return FileResponse(html_path)
+    """Sirve el archivo index.html si se encuentra en el directorio del proyecto."""
+    possible_paths = [
+        os.path.join(os.path.dirname(os.path.abspath(__file__)), "index.html"),
+        os.path.join(os.getcwd(), "index.html"),
+        "index.html",
+    ]
+    for path in possible_paths:
+        if os.path.exists(path):
+            with open(path, "r", encoding="utf-8") as f:
+                return HTMLResponse(content=f.read(), status_code=200)
     return HTMLResponse(
         content="<h1>D'Lu Store Backend Activo</h1><p>Coloca index.html en la misma carpeta que main.py.</p>",
-        status_code=200
+        status_code=200,
     )
 
 
@@ -151,7 +158,7 @@ async def chat_with_agent(request: ChatRequest):
             response_text=(
                 f"[Modo Sin Conexión Azure] El servidor FastAPI recibió tu mensaje para "
                 f"**{request.agent_name}**: '{request.message}'. "
-                f"Verifica tu inicio de sesión en el navegador y que tengas instalado `azure-ai-projects>=2.1.0`."
+                f"Revisa tus variables de entorno en Vercel y que tengas instalado `azure-ai-projects>=2.1.0`."
             ),
             conversation_id="offline-session",
             mode="demo"
